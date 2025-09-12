@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "my-fyp",
-    "slug": "my-fyp",
+    "name": "InsuraSync",
+    "slug": "insurasync",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "medisync",
+    "scheme": "insurasync",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -15,7 +15,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.fahadabbas920.insurasync"
     },
     "web": {
       "bundler": "metro",
@@ -36,6 +37,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "e1f30a79-c129-4993-86a7-eb1cbba29775"
+      }
     }
   }
 }
