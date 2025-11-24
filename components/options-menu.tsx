@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     View,
     TouchableOpacity,
@@ -7,8 +7,9 @@ import {
     TouchableWithoutFeedback,
     Animated,
     Dimensions,
-    Platform,
+    Alert,
 } from "react-native";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react-native";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
@@ -22,7 +23,6 @@ export type DropdownMenuProps = {
 export type DropdownMenuItemProps = {
     label: string;
     onPress?: () => void;
-    
     danger?: boolean;
     disabled?: boolean;
 };
@@ -105,7 +105,7 @@ const DropdownMenu = ({
 
     const getMenuPosition = () => {
         const menuWidth = 180;
-        const menuHeight = 200; // adjust if dynamic
+        const menuHeight = 200;
         const padding = 16;
 
         let left = anchorPosition.x;
@@ -163,3 +163,87 @@ const DropdownMenu = ({
 };
 
 export default DropdownMenu;
+
+// OptionsMenu component for edit/delete actions
+type OptionsMenuProps<T> = {
+    item: T;
+    onEdit: (item: T) => void;
+    onDelete: (item: T) => void;
+    itemName?: string;
+};
+
+export function OptionsMenu<T>({ item, onEdit, onDelete, itemName = "item" }: OptionsMenuProps<T>) {
+    const [menuVisible, setMenuVisible] = useState(false);
+    const [anchorPosition, setAnchorPosition] = useState({ x: 0, y: 0 });
+    const buttonRef = useRef<View>(null);
+
+    const handleOpenMenu = () => {
+        if (buttonRef.current) {
+            buttonRef.current.measure((_fx: number, _fy: number, _width: number, height: number, px: number, py: number) => {
+                setAnchorPosition({
+                    x: px - 150,
+                    y: py + height,
+                });
+                setMenuVisible(true);
+            });
+        }
+    };
+
+    const handleEdit = () => {
+        setMenuVisible(false);
+        onEdit(item);
+    };
+
+    const handleDelete = () => {
+        setMenuVisible(false);
+        Alert.alert(
+            "Delete Confirmation",
+            `Are you sure you want to delete this ${itemName}?`,
+            [
+                { text: "Cancel", style: "cancel" },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: () => onDelete(item),
+                },
+            ]
+        );
+    };
+
+    return (
+        <>
+            <TouchableOpacity
+                ref={buttonRef}
+                onPress={handleOpenMenu}
+                className="p-2"
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+                <MoreVertical size={20} color="#6B7280" />
+            </TouchableOpacity>
+
+            <DropdownMenu
+                visible={menuVisible}
+                onClose={() => setMenuVisible(false)}
+                anchorPosition={anchorPosition}
+            >
+                <TouchableOpacity
+                    onPress={handleEdit}
+                    className="px-4 py-3 flex-row items-center active:bg-gray-50"
+                >
+                    <Pencil size={16} color="#374151" />
+                    <Text className="font-medium text-gray-800 ml-3">Edit</Text>
+                </TouchableOpacity>
+
+                <DropdownMenuSeparator />
+
+                <TouchableOpacity
+                    onPress={handleDelete}
+                    className="px-4 py-3 flex-row items-center active:bg-red-50"
+                >
+                    <Trash2 size={16} color="#DC2626" />
+                    <Text className="font-medium text-red-600 ml-3">Delete</Text>
+                </TouchableOpacity>
+            </DropdownMenu>
+        </>
+    );
+}

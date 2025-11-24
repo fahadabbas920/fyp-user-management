@@ -12,7 +12,7 @@ export default function RootLayout() {
 
   const router = useRouter();
 
-  // 1️⃣ Load session + subscribe to auth changes
+  // Load session + subscribe to auth changes
   useEffect(() => {
     const initSession = async () => {
       const {
@@ -35,7 +35,7 @@ export default function RootLayout() {
     };
   }, []);
 
-  // 2️⃣ Redirect once session state is known
+  // Redirect once session state is known
   useEffect(() => {
     if (!loading) {
       if (session) {
@@ -46,7 +46,7 @@ export default function RootLayout() {
     }
   }, [loading, router, session]);
 
-  // 3️⃣ Show loading screen while checking session
+  // Show loading screen while checking session
   if (loading) {
     return (
       <SafeAreaProvider>
@@ -57,7 +57,7 @@ export default function RootLayout() {
     );
   }
 
-  // 4️⃣ Render children (auth or dashboard)
+  // Render children (auth or dashboard)
   return (
     <SafeAreaProvider>
       <SafeAreaView className="flex-1 bg-white">

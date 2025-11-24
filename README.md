@@ -25,7 +25,7 @@ Follow these steps to set up and run the project locally.
 ### 2️⃣ Clone the Repository  
 
 ```sh
-git clone <your-repo-url>
+git clone https://github.com/fahadabbas920/insurasync.git
 cd insurasync
 ```
 

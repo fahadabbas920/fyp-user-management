@@ -16,6 +16,7 @@ const DEFAULT_VALUES = {
     phone: "",
     full_address: "",
     date_of_birth: "",
+    cnic: "",
 };
 
 type ClientForm = z.infer<typeof clientSchema>;
@@ -58,6 +59,16 @@ const UsersPage = () => {
             return `${numericOnly.slice(0, 2)}-${numericOnly.slice(2)}`;
         }
         return `${numericOnly.slice(0, 2)}-${numericOnly.slice(2, 4)}-${numericOnly.slice(4, 8)}`;
+    };
+
+    const formatCnicInput = (text: string): string => {
+        const numericOnly = text.replace(/\D/g, '');
+
+        if (numericOnly.length <= 5) return numericOnly;
+        if (numericOnly.length <= 12) {
+            return `${numericOnly.slice(0, 5)}-${numericOnly.slice(5)}`;
+        }
+        return `${numericOnly.slice(0, 5)}-${numericOnly.slice(5, 12)}-${numericOnly.slice(12, 13)}`;
     };
 
     const fetchUsers = useCallback(async () => {
@@ -173,6 +184,7 @@ const UsersPage = () => {
             phone: String(user.phone || ""),
             full_address: user.full_address || "",
             date_of_birth: user.date_of_birth ? formatDateForDisplay(user.date_of_birth) : "",
+            cnic: user.cnic || "",
         };
 
         reset(formData);
@@ -188,7 +200,7 @@ const UsersPage = () => {
             <View className="flex-row justify-between items-center p-4 border-b border-gray-200">
                 <Text className="text-xl font-bold">Clients</Text>
                 <TouchableOpacity
-                    className="bg-black px-4 py-2 rounded-lg"
+                    className="bg-[#14b8a6] px-4 py-2 rounded-lg"
                     onPress={handleAddUser}
                     disabled={isLoading}
                 >
@@ -330,6 +342,33 @@ const UsersPage = () => {
                                     {errors.date_of_birth && (
                                         <Text className="text-red-500 text-sm mt-1">
                                             {errors.date_of_birth.message}
+                                        </Text>
+                                    )}
+                                </View>
+                            )}
+                        />
+
+                        <Controller
+                            control={control}
+                            name="cnic"
+                            render={({ field: { onChange, value } }) => (
+                                <View>
+                                    <Text className="font-medium mb-1">CNIC (Optional)</Text>
+                                    <TextInput
+                                        value={value}
+                                        onChangeText={(text) => onChange(formatCnicInput(text))}
+                                        placeholder="12345-1234567-1"
+                                        className="border border-gray-300 rounded-lg px-3 py-2"
+                                        keyboardType="numeric"
+                                        maxLength={15}
+                                        editable={!isLoading}
+                                    />
+                                    <Text className="text-xs text-gray-500 mt-1">
+                                        Format: 12345-1234567-1 (13 digits)
+                                    </Text>
+                                    {errors.cnic && (
+                                        <Text className="text-red-500 text-sm mt-1">
+                                            {errors.cnic.message}
                                         </Text>
                                     )}
                                 </View>

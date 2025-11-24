@@ -27,14 +27,14 @@ function CustomDrawerContent(props: any) {
           return (
             <TouchableOpacity
               key={route.key}
-              className="bg-blue-50 rounded-full"
+              className="bg-teal-50 rounded-full"
               onPress={() => props.navigation.navigate(route.name)}
               style={{
                 padding: 15,
                 opacity: isFocused ? 0.8 : 1,
               }}
             >
-              <Text className="text-blue-500 font-semibold text-lg">
+              <Text className="text-teal-600 font-semibold text-lg">
                 {props.descriptors[route.key].options.title || route.name}
               </Text>
             </TouchableOpacity>
@@ -63,11 +63,20 @@ export default function DashboardLayout() {
     <>
       <StatusBar backgroundColor="#1e1e1e" translucent={false} />
       <Drawer
-        screenOptions={{ headerShown: true }}
+        screenOptions={{
+          headerShown: true,
+          headerStyle: { backgroundColor: '#14b8a6' },
+          headerTintColor: '#fff',
+          headerTitleStyle: { fontWeight: 'bold' },
+        }}
         drawerContent={(props) => <CustomDrawerContent {...props} />}
       >
-        <Drawer.Screen name="home" options={{ title: "Home" }} />
+        <Drawer.Screen name="home" options={{ title: "Dashboard" }} />
         <Drawer.Screen name="client" options={{ title: "Clients" }} />
+        <Drawer.Screen name="policy" options={{ title: "Policies" }} />
+        <Drawer.Screen name="payment" options={{ title: "Payments" }} />
+        <Drawer.Screen name="task" options={{ title: "Tasks" }} />
+        <Drawer.Screen name="reminder" options={{ title: "Reminders" }} />
         <Drawer.Screen name="profile" options={{ title: "Profile" }} />
       </Drawer>
     </>

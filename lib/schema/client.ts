@@ -22,4 +22,11 @@ export const clientSchema = z.object({
         dateObj <= new Date()
       );
     }, 'Please enter a valid date'),
+  cnic: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || /^\d{13}$/.test(val.replace(/-/g, '')),
+      'CNIC must be 13 digits (format: 12345-1234567-1 or 1234567890123)'
+    ),
 });
