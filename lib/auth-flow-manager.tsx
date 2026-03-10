@@ -67,10 +67,11 @@ export class AuthFlowManager {
 
             if (error) {
                 // Check if it's an email not confirmed error
-                if (error.message.includes('Email not confirmed')) {
+                if (error.message.toLowerCase().includes('email not confirmed')) {
+                    await supabase.auth.resend({ type: 'signup', email });
                     return {
                         success: false,
-                        message: 'Please verify your email before logging in.',
+                        message: 'Please verify your email before logging in. A new code has been sent.',
                         nextStep: 'verify_email',
                         params: { email, type: 'email_confirmation' },
                     };
@@ -138,7 +139,7 @@ export class AuthFlowManager {
             const { data, error } = await supabase.auth.verifyOtp({
                 email,
                 token: otp,
-                type: 'email',
+                type: type === 'password_reset' ? 'recovery' : 'signup',
             });
 
             if (error) {

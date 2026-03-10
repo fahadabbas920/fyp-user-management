@@ -94,7 +94,7 @@ const OtpVerification = () => {
                     result = await supabase.auth.verifyOtp({
                         email: email as string,
                         token: otpCode,
-                        type: 'email',
+                        type: 'signup',
                     });
                     break;
 
@@ -102,7 +102,7 @@ const OtpVerification = () => {
                     result = await supabase.auth.verifyOtp({
                         email: email as string,
                         token: otpCode,
-                        type: 'email',
+                        type: 'recovery',
                     });
                     break;
 

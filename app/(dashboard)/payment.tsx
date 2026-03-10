@@ -173,8 +173,8 @@ export default function PaymentScreen() {
       }
 
       const paymentData = {
-        policy_id: parseInt(data.policy_id),
-        client_id: parseInt(data.client_id),
+        policy_id: data.policy_id,
+        client_id: data.client_id,
         user_id: user.id,
         amount: parseFloat(data.amount),
         payment_date: data.payment_date,
