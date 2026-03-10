@@ -3,7 +3,7 @@ import SideDrawer from "@/components/side-drawer";
 import ClientList from "@/components/client-list";
 import { supabase } from "@/lib/supabase";
 import { Client } from "@/types/client";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
@@ -26,6 +26,7 @@ const UsersPage = () => {
     const [users, setUsers] = useState<Client[]>([]);
     const [editingUser, setEditingUser] = useState<Client | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const {
         control,
@@ -195,10 +196,20 @@ const UsersPage = () => {
         fetchUsers();
     }, [fetchUsers]);
 
+    const filteredUsers = useMemo(() => {
+        if (!searchQuery.trim()) return users;
+        const q = searchQuery.toLowerCase().trim();
+        return users.filter(u =>
+            u.full_name?.toLowerCase().includes(q) ||
+            u.cnic?.toLowerCase().includes(q) ||
+            String(u.phone || '').includes(q)
+        );
+    }, [users, searchQuery]);
+
     return (
         <View className="flex-1 bg-white">
             <View className="flex-row justify-between items-center p-4 border-b border-gray-200">
-                <Text className="text-xl font-bold">Clients</Text>
+                <Text className="text-xl font-bold">Clients ({filteredUsers.length})</Text>
                 <TouchableOpacity
                     className="bg-[#14b8a6] px-4 py-2 rounded-lg"
                     onPress={handleAddUser}
@@ -212,8 +223,19 @@ const UsersPage = () => {
                 </TouchableOpacity>
             </View>
 
+            <View className="px-4 py-3 border-b border-gray-100">
+                <TextInput
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
+                    placeholder="Search by name, CNIC, or phone..."
+                    className="border border-gray-300 rounded-lg px-3 py-2 bg-gray-50"
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                />
+            </View>
+
             <ClientList
-                users={users}
+                users={filteredUsers}
                 onEdit={handleEditUser}
                 onDelete={handleDeleteUser}
                 loading={isLoading}

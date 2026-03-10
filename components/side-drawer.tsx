@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, Modal, Animated, Dimensions, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
-import { Home, Users, FileText, DollarSign, CheckSquare, Bell, User, X } from "lucide-react-native";
+import { Home, Users, FileText, DollarSign, CheckSquare, Bell, User, X, TrendingUp } from "lucide-react-native";
 
 interface DrawerProps {
     visible: boolean;
@@ -21,6 +21,7 @@ const NAVIGATION_ITEMS = [
     { label: "Payments", route: "/payment", icon: DollarSign, color: "#2dd4bf" },
     { label: "Tasks", route: "/task", icon: CheckSquare, color: "#5eead4" },
     { label: "Reminders", route: "/reminder", icon: Bell, color: "#14b8a6" },
+    { label: "Performance", route: "/performance", icon: TrendingUp, color: "#0d9488" },
     { label: "Profile", route: "/profile", icon: User, color: "#0d9488" },
 ];
 

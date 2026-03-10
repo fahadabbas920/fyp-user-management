@@ -6,7 +6,10 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  Share,
+  Alert,
 } from 'react-native';
+import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import {
   Users,
@@ -24,6 +27,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [upcomingDues, setUpcomingDues] = useState<UpcomingDueDate[]>([]);
+  const [monthlyData, setMonthlyData] = useState<{ label: string; amount: number }[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -112,6 +116,29 @@ export default function HomeScreen() {
     };
   }, []);
 
+  const fetchMonthlyData = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const now = new Date();
+      const months: { label: string; amount: number }[] = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = subMonths(now, i);
+        const { data } = await supabase
+          .from('payments')
+          .select('amount')
+          .eq('user_id', user.id)
+          .in('status', ['collected', 'deposited'])
+          .gte('payment_date', startOfMonth(d).toISOString())
+          .lte('payment_date', endOfMonth(d).toISOString());
+        months.push({ label: format(d, 'MMM'), amount: (data || []).reduce((s, p) => s + (p.amount || 0), 0) });
+      }
+      setMonthlyData(months);
+    } catch (e) {
+      console.error('Error fetching monthly data:', e);
+    }
+  };
+
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
@@ -123,6 +150,7 @@ export default function HomeScreen() {
 
       // Fetch dashboard stats - always calculate manually for safety
       await calculateManualStats(user.id);
+      await fetchMonthlyData();
 
       // Fetch upcoming due dates - with error handling
       try {
@@ -252,6 +280,41 @@ export default function HomeScreen() {
   const onRefresh = () => {
     setRefreshing(true);
     fetchDashboardData();
+  };
+
+  const handleExportReport = async () => {
+    try {
+      const topMonths = [...monthlyData]
+        .sort((a, b) => b.amount - a.amount)
+        .slice(0, 3)
+        .map(m => `  ${m.label}: ${formatCurrency(m.amount)}`)
+        .join('\n');
+      const reportText = `InsuraSync – Performance Report
+Generated: ${format(new Date(), 'dd MMM yyyy')}
+================================
+
+OVERVIEW
+Total Clients:   ${stats?.total_clients || 0}
+Active Policies: ${stats?.active_policies || 0}
+Total Policies:  ${stats?.total_policies || 0}
+
+FINANCIALS
+Collected: ${formatCurrency(stats?.total_collected || 0)}
+Deposited: ${formatCurrency(stats?.total_deposited || 0)}
+Payments:  ${stats?.total_payments || 0}
+
+TASKS
+Pending: ${stats?.pending_tasks || 0}  |  Urgent: ${stats?.urgent_tasks || 0}
+
+TOP 3 MONTHS (Last 6 Months)
+${topMonths || '  No data available'}
+
+================================
+InsuraSync – Insurance Management`;
+      await Share.share({ message: reportText, title: 'InsuraSync Report' });
+    } catch (error: any) {
+      Alert.alert('Error', 'Failed to export report');
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -412,7 +475,7 @@ export default function HomeScreen() {
       {/* Quick Actions */}
       <View className="mx-4 mb-6">
         <Text className="text-lg font-bold text-gray-800 mb-3">Quick Actions</Text>
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-3 mb-3">
           <TouchableOpacity
             onPress={() => router.push('/client')}
             className="flex-1 bg-[#14b8a6] rounded-lg p-4 items-center"
@@ -429,6 +492,44 @@ export default function HomeScreen() {
             <DollarSign size={24} color="#fff" />
             <Text className="text-white font-medium mt-2">Record Payment</Text>
           </TouchableOpacity>
+        </View>
+        <TouchableOpacity
+          onPress={handleExportReport}
+          className="bg-white border border-[#14b8a6] rounded-lg p-4 flex-row items-center justify-center"
+          activeOpacity={0.7}
+        >
+          <TrendingUp size={20} color="#14b8a6" />
+          <Text className="text-[#14b8a6] font-semibold ml-2">Export Report</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Monthly Collections Chart */}
+      <View className="mx-4 mb-6">
+        <Text className="text-lg font-bold text-gray-800 mb-3">Monthly Collections</Text>
+        <View className="bg-white rounded-lg p-4 border border-gray-100">
+          {monthlyData.length > 0 && monthlyData.some(m => m.amount > 0) ? (
+            (() => {
+              const max = Math.max(...monthlyData.map(m => m.amount), 1);
+              return monthlyData.map((m, i) => (
+                <View key={i} className="mb-3">
+                  <View className="flex-row justify-between mb-1">
+                    <Text className="text-sm font-medium text-gray-600 w-10">{m.label}</Text>
+                    <Text className="text-xs text-gray-500">
+                      {m.amount > 0 ? formatCurrency(m.amount) : '—'}
+                    </Text>
+                  </View>
+                  <View className="bg-gray-100 rounded-full h-3">
+                    <View
+                      className="bg-[#14b8a6] h-3 rounded-full"
+                      style={{ width: `${Math.max((m.amount / max) * 100, m.amount > 0 ? 2 : 0)}%` }}
+                    />
+                  </View>
+                </View>
+              ));
+            })()
+          ) : (
+            <Text className="text-gray-400 text-center py-4">No payment data yet</Text>
+          )}
         </View>
       </View>
     </ScrollView>

@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx supabase:*)"
+      "Bash(npx supabase:*)",
+      "Bash(head -50 /c/Users/fahad/Documents/GitHub/insurasync/app/\\\\\\(auth\\\\\\)/login.tsx)",
+      "Bash(head -50 /c/Users/fahad/Documents/GitHub/insurasync/app/\\\\\\(dashboard\\\\\\)/home.tsx)",
+      "Bash(ls /c/Users/fahad/Documents/GitHub/insurasync/app/\\\\\\(dashboard\\\\\\))"
     ]
   }
 }

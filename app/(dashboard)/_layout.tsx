@@ -78,6 +78,7 @@ export default function DashboardLayout() {
         <Drawer.Screen name="task" options={{ title: "Tasks" }} />
         <Drawer.Screen name="reminder" options={{ title: "Reminders" }} />
         <Drawer.Screen name="profile" options={{ title: "Profile" }} />
+        <Drawer.Screen name="performance" options={{ title: "Performance" }} />
       </Drawer>
     </>
   );

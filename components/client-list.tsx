@@ -23,7 +23,7 @@ const ClientList = ({ users, onEdit, onDelete, loading = false }: UserListProps)
     if (users.length === 0) {
         return (
             <View className="flex-1 justify-center items-center py-10">
-                <Text className="text-gray-500">No users found.</Text>
+                <Text className="text-gray-500">No clients match your search.</Text>
             </View>
         );
     }
