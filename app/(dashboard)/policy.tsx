@@ -7,6 +7,7 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  Linking,
 } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -69,7 +70,8 @@ export default function PolicyScreen() {
           *,
           clients (
             full_name,
-            phone
+            phone,
+            email
           )
         `
         )
@@ -81,7 +83,8 @@ export default function PolicyScreen() {
       const formattedData: PolicyWithClient[] = data.map((policy: any) => ({
         ...policy,
         client_name: policy.clients?.full_name || 'Unknown',
-        client_phone: policy.clients?.phone || '',
+        client_phone: policy.clients?.phone ? String(policy.clients.phone) : '',
+        client_email: policy.clients?.email || '',
       }));
 
       setPolicies(formattedData);
@@ -130,6 +133,31 @@ export default function PolicyScreen() {
       notes: policy.notes || '',
     });
     setIsDrawerOpen(true);
+  };
+
+  const handleNotifyClient = (policy: PolicyWithClient) => {
+    const dueDate = new Date(policy.due_date).toLocaleDateString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric',
+    });
+    const smsBody = `Dear ${policy.client_name}, your insurance policy ${policy.policy_number} (${policy.policy_type}) premium of ₨${policy.premium_amount.toLocaleString('en-PK')} is due on ${dueDate}. Please ensure timely payment. - InsuraSync`;
+    const emailSubject = `Policy Premium Due Reminder - ${policy.policy_number}`;
+    const emailBody = `Dear ${policy.client_name},\n\nThis is a reminder that your insurance policy premium is due.\n\nPolicy Details:\n- Policy Number: ${policy.policy_number}\n- Policy Type: ${policy.policy_type}\n- Premium Amount: ₨${policy.premium_amount.toLocaleString('en-PK')}\n- Due Date: ${dueDate}\n\nPlease ensure timely payment to keep your policy active.\n\nBest regards,\nYour Insurance Agent`;
+
+    const options: { text: string; onPress: () => void }[] = [];
+    if (policy.client_phone) {
+      options.push({ text: 'Send SMS', onPress: () => Linking.openURL(`sms:${policy.client_phone}?body=${encodeURIComponent(smsBody)}`) });
+    }
+    if (policy.client_email) {
+      options.push({ text: 'Send Email', onPress: () => Linking.openURL(`mailto:${policy.client_email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`) });
+    }
+    if (options.length === 0) {
+      Alert.alert('No Contact Info', 'This client has no phone or email on record.');
+      return;
+    }
+    Alert.alert('Notify Client', `Send reminder to ${policy.client_name}?`, [
+      ...options,
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   };
 
   const handleDeletePolicy = (policy: Policy) => {
@@ -244,6 +272,7 @@ export default function PolicyScreen() {
             policies={policies}
             onEdit={handleEditPolicy}
             onDelete={handleDeletePolicy}
+            onNotify={handleNotifyClient}
           />
         </ScrollView>
       )}

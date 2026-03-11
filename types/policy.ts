@@ -42,4 +42,5 @@ export interface PolicyFormData {
 export interface PolicyWithClient extends Policy {
   client_name: string;
   client_phone: string;
+  client_email?: string;
 }

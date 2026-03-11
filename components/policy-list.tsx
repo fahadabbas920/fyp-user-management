@@ -1,15 +1,16 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
-import { FileText, Calendar, DollarSign, User, Pencil, Trash2 } from 'lucide-react-native';
+import { FileText, Calendar, DollarSign, User, Pencil, Trash2, Bell } from 'lucide-react-native';
 import { PolicyWithClient } from '@/types';
 
 interface PolicyListProps {
   policies: PolicyWithClient[];
   onEdit: (policy: PolicyWithClient) => void;
   onDelete: (policy: PolicyWithClient) => void;
+  onNotify?: (policy: PolicyWithClient) => void;
 }
 
-export function PolicyList({ policies, onEdit, onDelete }: PolicyListProps) {
+export function PolicyList({ policies, onEdit, onDelete, onNotify }: PolicyListProps) {
   const confirmDelete = (policy: PolicyWithClient) => {
     Alert.alert(
       'Delete Policy',
@@ -93,6 +94,15 @@ export function PolicyList({ policies, onEdit, onDelete }: PolicyListProps) {
 
               {/* Action Buttons */}
               <View className="flex-row gap-4">
+                {onNotify && (
+                  <TouchableOpacity
+                    onPress={() => onNotify(policy)}
+                    className="p-2"
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Bell size={20} color="#14b8a6" />
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   onPress={() => onEdit(policy)}
                   className="p-2"
