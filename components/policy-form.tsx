@@ -276,6 +276,26 @@ export function PolicyForm({ control, errors }: PolicyFormProps) {
         )}
       </View>
 
+      <View className="mb-4">
+        <Text className="text-gray-700 font-medium mb-2">Period</Text>
+        <Controller
+          control={control}
+          name="status"
+          render={({ field: { onChange, value } }) => (
+            <View className="border border-gray-300 rounded-lg overflow-hidden">
+              <Picker selectedValue={value} onValueChange={onChange}>
+                {/* {POLICY_STATUSES.map((status) => (
+                  <Picker.Item key={status.value} label={status.label} value={status.value} />
+                ))} */}
+                    <Picker.Item key={"monthly"} label={"Monthly"} value={"monthly"} />
+                    <Picker.Item key={"weekly"} label={"Weekly"} value={"weekly"} />
+                    <Picker.Item key={"yearly"} label={"Yearly"} value={"yearly"} />
+              </Picker>
+            </View>
+          )}
+        />
+      </View>
+
       {/* Due Date */}
       <View className="mb-4">
         <Text className="text-gray-700 font-medium mb-2">
